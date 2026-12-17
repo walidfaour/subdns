@@ -30,7 +30,7 @@ Get prebuilt portable binaries from the [latest release](https://github.com/wali
 | macOS Intel | [`.tar.gz`](https://github.com/walidfaour/subdns/releases/download/v1.0.0/subdns-v1.0.0-macos-x86_64.tar.gz) |
 | macOS Apple silicon | [`.tar.gz`](https://github.com/walidfaour/subdns/releases/download/v1.0.0/subdns-v1.0.0-macos-aarch64.tar.gz) |
 
-The direct Windows file runs without extracting a ZIP. You can rename it to `subdns.exe` for the shorter commands below. The archives contain `subdns`, `subdns-resolver-check`, the README, and the license. On Linux or macOS, extract the matching archive and run `./subdns --version`. These releases use the portable UDP backend; the optional Linux accelerated build is described below.
+The direct Windows file runs without extracting a ZIP. You can rename it to `subdns.exe` for the shorter commands below. The archives contain both programs, the README, and the license (`.exe` names on Windows). On Linux or macOS, extract the matching archive and run `./subdns --version`. These releases use the portable UDP backend; the optional Linux accelerated build is described below.
 
 ## Build
 
