@@ -1,0 +1,79 @@
+name: Release binaries
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag
+        required: true
+        default: v1.0.0
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.asset }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-musl
+            asset: linux-x86_64
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            asset: linux-aarch64
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
+            asset: windows-x86_64
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            asset: macos-x86_64
+          - os: macos-15
+            target: aarch64-apple-darwin
+            asset: macos-aarch64
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Install musl tools
+        if: startsWith(matrix.os, 'ubuntu-')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Test portable build
+        run: cargo test --all-targets
+      - name: Build release binaries
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: Package and upload Unix binaries
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          install -m 755 "target/${{ matrix.target }}/release/subdns" dist/subdns
+          install -m 755 "target/${{ matrix.target }}/release/subdns-resolver-check" dist/subdns-resolver-check
+          cp README.md LICENSE dist/
+          tar -czf "subdns-${RELEASE_TAG}-${{ matrix.asset }}.tar.gz" -C dist .
+          gh release upload "$RELEASE_TAG" "subdns-${RELEASE_TAG}-${{ matrix.asset }}.tar.gz" --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Package and upload Windows binaries
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $base = "subdns-$($env:RELEASE_TAG)-${{ matrix.asset }}"
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Copy-Item "target/${{ matrix.target }}/release/subdns.exe" "dist/subdns.exe"
+          Copy-Item "target/${{ matrix.target }}/release/subdns-resolver-check.exe" "dist/subdns-resolver-check.exe"
+          Copy-Item README.md, LICENSE dist
+          Copy-Item "dist/subdns.exe" "$base.exe"
+          Compress-Archive -Path dist/* -DestinationPath "$base.zip" -Force
+          gh release upload $env:RELEASE_TAG "$base.exe" "$base.zip" --repo $env:GITHUB_REPOSITORY --clobber
+
