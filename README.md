@@ -18,6 +18,20 @@ SubDNS generates candidates from a wordlist, a pattern, or an exhaustive alphabe
 
 The accelerated paths depend on Linux kernel features, libraries, permissions, and compatible network hardware. `--backend auto` uses a path that the current build can open; it does not promise that an accelerated path is faster on every host.
 
+## Download
+
+Get prebuilt portable binaries from the [latest release](https://github.com/walidfaour/subdns/releases/latest).
+
+| Platform | Release file |
+|---|---|
+| Windows x64 | [Direct `.exe`](https://github.com/walidfaour/subdns/releases/download/v1.0.0/subdns-v1.0.0-windows-x86_64.exe) or [ZIP with both programs](https://github.com/walidfaour/subdns/releases/download/v1.0.0/subdns-v1.0.0-windows-x86_64.zip) |
+| Linux x64 | [`.tar.gz`](https://github.com/walidfaour/subdns/releases/download/v1.0.0/subdns-v1.0.0-linux-x86_64.tar.gz) |
+| Linux ARM64 | [`.tar.gz`](https://github.com/walidfaour/subdns/releases/download/v1.0.0/subdns-v1.0.0-linux-aarch64.tar.gz) |
+| macOS Intel | [`.tar.gz`](https://github.com/walidfaour/subdns/releases/download/v1.0.0/subdns-v1.0.0-macos-x86_64.tar.gz) |
+| macOS Apple silicon | [`.tar.gz`](https://github.com/walidfaour/subdns/releases/download/v1.0.0/subdns-v1.0.0-macos-aarch64.tar.gz) |
+
+The direct Windows file runs without extracting a ZIP. You can rename it to `subdns.exe` for the shorter commands below. The archives contain `subdns`, `subdns-resolver-check`, the README, and the license. On Linux or macOS, extract the matching archive and run `./subdns --version`. These releases use the portable UDP backend; the optional Linux accelerated build is described below.
+
 ## Build
 
 Install [Rust and Cargo](https://rust-lang.org/learn/get-started/). Rust 1.75 or newer is required. From this folder:
@@ -49,10 +63,10 @@ subdns --domain example.org --mode exhaustive --min-length 6 --max-length 6 --ch
 subdns --domain example.org --mode pattern --pattern api-?d?d --output hits.tsv
 ```
 
-For Windows PowerShell, a complete first command is:
+For Windows PowerShell, after extracting the release ZIP, a complete first command is:
 
 ```powershell
-.\target\release\subdns.exe --domain example.org --mode exhaustive --min-length 3 --max-length 3 --charset alnum --campaign-dir runs\example-org
+.\subdns.exe --domain example.org --mode exhaustive --min-length 3 --max-length 3 --charset alnum --campaign-dir runs\example-org
 ```
 
 The no-configuration path validates discovered DNS endpoints and adjusts its rate from observed replies. `--rate` sets an initial rate, and `--max-rate` sets the exploration ceiling for a campaign. If you supply `--resolver` or `--resolvers`, SubDNS uses those endpoints instead. `--help` lists all options, including retries, timeouts, response mode, and backend selection. Query rates depend on the target, resolver behavior, and your network; a configured ceiling is not a measured throughput guarantee.
@@ -66,6 +80,6 @@ The no-configuration path validates discovered DNS endpoints and adjusts its rat
 
 ## Source and release notes
 
-The Rust scanner, resolver checker, campaign controller, DNS parser, source generators, optional Linux C bindings, tests, and build scripts are in this repository. The ZIP contains source files; it does not contain saved live campaigns or compiled executables. SubDNS v1.0 uses its own campaign state format; keep old campaigns with the executable that created them.
+The Rust scanner, resolver checker, campaign controller, DNS parser, source generators, optional Linux C bindings, tests, and build scripts are in this repository. GitHub's generated source archives contain source files; they do not contain saved live campaigns or compiled executables. SubDNS v1.0 uses its own campaign state format; keep old campaigns with the executable that created them.
 
-See [UPLOAD-GITHUB.md](UPLOAD-GITHUB.md) for browser upload and Windows build steps. Choose and add a project license before publishing this repository as open source. The `licenses/` directory contains notices for optional third-party Linux libraries, not a license for SubDNS itself.
+See [UPLOAD-GITHUB.md](UPLOAD-GITHUB.md) for browser upload and Windows build steps. SubDNS is licensed under the Apache License 2.0. The `licenses/` directory contains notices for optional third-party Linux libraries, not a license for SubDNS itself.
