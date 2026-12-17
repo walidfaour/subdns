@@ -1,0 +1,21 @@
+[package]
+name = "subdns"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.75"
+publish = false
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(xdp)', 'cfg(xdp_full)', 'cfg(uring)'] }
+
+[[bin]]
+name = "subdns"
+path = "main.rs"
+
+[[bin]]
+name = "subdns-resolver-check"
+path = "resolver_check.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
