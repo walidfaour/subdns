@@ -1,0 +1,14 @@
+/target/
+/runs/
+/subdns
+/subdns-resolver-check
+*.exe
+*.o
+*.log
+*.tsv
+*.pid
+*.state
+*.done
+*.partial.*
+*.tar.gz
+__pycache__/
